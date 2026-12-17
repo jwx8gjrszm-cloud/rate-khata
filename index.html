@@ -272,12 +272,60 @@
   @keyframes spin{to{transform:rotate(360deg)}}
   @media (prefers-reduced-motion:reduce){.spinner{animation:none}}
 
-  .howto{
-    margin-top:26px;background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;
+
+  /* ---------- Shop banner ---------- */
+  .shop-banner{
+    margin-top:26px;position:relative;overflow:hidden;border-radius:22px;color:#fff;
+    background:
+      radial-gradient(circle at 88% 18%, rgba(255,196,64,.45) 0 46px, transparent 47px),
+      radial-gradient(circle at 96% 92%, rgba(255,255,255,.16) 0 74px, transparent 75px),
+      radial-gradient(circle at 6% 108%, rgba(255,196,64,.22) 0 58px, transparent 59px),
+      linear-gradient(128deg,#06402a 0%,#0b7a4b 52%,#0e8a5f 78%,#12805f 100%);
+    box-shadow:var(--shadow-lg);padding:24px 22px 22px;
   }
-  .howto h2{font-family:"Baloo Da 2",sans-serif;font-size:18px;margin:0 0 10px}
-  .howto ol{margin:0;padding-left:22px;line-height:1.75;font-size:15px}
-  .howto .warn{margin-top:12px;background:var(--amber-soft);border-radius:10px;padding:10px 14px;font-size:14.5px;line-height:1.6}
+  .shop-banner::before{
+    content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+    background-image:radial-gradient(rgba(255,255,255,.20) 1.6px, transparent 1.7px);
+    background-size:22px 22px;background-position:8px 8px;
+    -webkit-mask-image:linear-gradient(100deg,transparent 42%,#000 100%);
+            mask-image:linear-gradient(100deg,transparent 42%,#000 100%);
+  }
+  .shop-banner::after{
+    content:"";position:absolute;left:0;right:0;bottom:0;height:6px;
+    background:linear-gradient(90deg,#ffc440,#f59e0b 38%,#2fbd7d 72%,#ffc440);
+  }
+  .banner-inner{position:relative;z-index:1;display:flex;align-items:center;gap:16px}
+  .banner-badge{
+    width:64px;height:64px;border-radius:19px;flex:none;display:grid;place-items:center;
+    background:linear-gradient(145deg,#ffd45e,#f59e0b);color:#5a3800;
+    font-family:"Baloo Da 2",sans-serif;font-weight:800;font-size:33px;line-height:1;
+    box-shadow:0 8px 20px rgba(0,0,0,.30), inset 0 0 0 2px rgba(255,255,255,.45);
+    transform:rotate(-4deg);
+  }
+  .banner-text{min-width:0}
+  .banner-place{font-size:13px;font-weight:600;letter-spacing:.04em;color:#ffe1a1;margin:0}
+  .banner-name{
+    font-family:"Baloo Da 2",sans-serif;font-size:clamp(27px,6.4vw,36px);font-weight:800;
+    line-height:1.18;margin:1px 0 3px;text-shadow:0 2px 10px rgba(0,0,0,.25);
+  }
+  .banner-name .hl{color:#ffc440}
+  .banner-line{margin:0;font-size:15px;line-height:1.55;color:rgba(255,255,255,.94)}
+  .banner-goods{display:flex;flex-wrap:wrap;gap:7px;margin-top:15px;position:relative;z-index:1}
+  .banner-goods span{
+    display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:600;
+    background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.32);
+    border-radius:999px;padding:5px 13px 5px 10px;
+  }
+  .banner-goods i{width:8px;height:8px;border-radius:50%;flex:none;background:#ffc440}
+  .banner-goods span:nth-child(2) i{background:#7ee2ae}
+  .banner-goods span:nth-child(3) i{background:#ffd45e}
+  .banner-goods span:nth-child(4) i{background:#ff9d8f}
+  .banner-goods span:nth-child(5) i{background:#8fd0ff}
+  @media (max-width:420px){
+    .shop-banner{padding:20px 18px 19px}
+    .banner-badge{width:54px;height:54px;border-radius:16px;font-size:28px}
+    .banner-inner{gap:13px}
+  }
 
   /* ---------- Sticky add button ---------- */
   .addbar{
@@ -488,16 +536,24 @@
     <div id="historyList"></div>
   </section>
 
-  <section class="howto">
-    <h2>রেট লিখবেন / বদলাবেন / মুছবেন কীভাবে?</h2>
-    <ol>
-      <li>নতুন রেট লিখতে নিচের সবুজ <b>“নতুন রেট লিখুন”</b> বাটনে চাপ দিন — এই পেজেই ফর্ম খুলবে। মালের নাম, কেনা রেট, একক আর শরিকার নাম লিখে <b>“খাতায় জমা দিন”</b> চাপুন — সাথে সাথে খাতায় যুক্ত হয়ে যাবে।</li>
-      <li>আগের রেট বদলাতে মালের পাশের <b>“✎ বদলান”</b> বাটনে চাপ দিন — এই পেজেই ফর্ম খুলবে, আগের রেট বসানো থাকবে। ঠিক করে <b>“বদলানো জমা দিন”</b> চাপুন — সাথে সাথে বদলে যাবে। সবাই বদলাতে পারবে, Google-এ ঢুকতে হবে না।</li>
-      <li>মাল মুছতে মালের পাশের লাল <b>“🗑 মুছুন”</b> বাটনে চাপ দিন। নিশ্চিত করতে <b>“হ্যাঁ, মুছুন”</b> চাপলেই এন্ট্রিটা সাথে সাথে খাতা থেকে মুছে যাবে। ভুল করে চাপলে <b>“না, থাক”</b> চাপুন — কিছুই মুছবে না।</li>
-      <li>জমা দিলেই নতুন রেট এই পেজের তালিকায় <b>সাথে সাথে</b> দেখা যাবে — অপেক্ষা বা রিফ্রেশের দরকার নেই।</li>
-    </ol>
-    <p class="warn">⚡ এখন আর অপেক্ষা নেই — মাল যুক্ত করলেও সাথে সাথে যুক্ত হবে, edit করলেও সাথে সাথে edit হবে, মুছলেও সাথে সাথে মুছে যাবে।</p>
+  <section class="shop-banner" aria-label="চট্টগ্রাম স্টোর">
+    <div class="banner-inner">
+      <div class="banner-badge" aria-hidden="true">চ</div>
+      <div class="banner-text">
+        <p class="banner-place">খামিস মুশাইত, আবহা</p>
+        <p class="banner-name">চট্টগ্রাম <span class="hl">স্টোর</span></p>
+        <p class="banner-line">ভালো মাল, ঠিক রেট — প্রতিদিনের কেনাকাটা এক খাতায়।</p>
+      </div>
+    </div>
+    <div class="banner-goods" aria-hidden="true">
+      <span><i></i>চাল</span>
+      <span><i></i>ডাল</span>
+      <span><i></i>তেল</span>
+      <span><i></i>মসলা</span>
+      <span><i></i>মাছ</span>
+    </div>
   </section>
+
 </main>
 
 <div class="addbar">
