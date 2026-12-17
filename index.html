@@ -149,6 +149,30 @@
   .item-name{font-family:"Baloo Da 2",sans-serif;font-size:20px;font-weight:700;line-height:1.25;word-break:break-word}
   .item-meta{font-size:13.5px;color:var(--muted);margin-top:2px;line-height:1.45}
   .item-meta b{color:var(--ink);font-weight:600}
+  /* Quantity: big, bold, high-contrast so the number is unmistakable */
+  .qty-line{
+    display:flex;align-items:center;gap:9px;flex-wrap:wrap;width:fit-content;max-width:100%;
+    margin-top:11px;background:var(--amber-soft);border:1.5px solid var(--amber);
+    border-radius:12px;padding:6px 13px;
+  }
+  .qty-label{font-size:14px;font-weight:600;color:var(--muted)}
+  .qty-value{
+    font-family:"Baloo Da 2","Hind Siliguri",sans-serif;font-size:25px;font-weight:800;
+    line-height:1.15;color:var(--ink);letter-spacing:.01em;word-break:break-word;
+  }
+  .qty-line.compact{margin-top:7px;padding:3px 11px;border-radius:10px}
+  .qty-line.compact .qty-label{font-size:13px}
+  .qty-line.compact .qty-value{font-size:20px}
+  .qty-chip{
+    display:inline-flex;align-items:center;gap:7px;background:var(--amber-soft);
+    border:1.5px solid var(--amber);border-radius:999px;padding:2px 12px;
+    font-size:13.5px;font-weight:600;color:var(--muted);vertical-align:middle;
+  }
+  .qty-chip b{
+    font-family:"Baloo Da 2","Hind Siliguri",sans-serif;font-size:19px;font-weight:800;
+    line-height:1.2;color:var(--ink);letter-spacing:.01em;
+  }
+  .sheet-done .qty-chip{margin-top:8px}
   .rate-row{display:flex;align-items:flex-end;gap:10px;margin-top:12px;flex-wrap:wrap}
   .rate{font-family:"Baloo Da 2",sans-serif;font-size:34px;font-weight:800;line-height:1;color:var(--green)}
   .rate .cur{font-size:16px;font-weight:700;color:var(--muted)}
@@ -164,7 +188,7 @@
   }
   .hist{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px;display:none}
   .hist.open{display:block}
-  .hist-row{display:flex;gap:10px;align-items:baseline;padding:7px 2px;font-size:14.5px}
+  .hist-row{display:flex;gap:8px 10px;align-items:center;flex-wrap:wrap;padding:7px 2px;font-size:14.5px}
   .hist-row + .hist-row{border-top:1px solid var(--line)}
   .hist-date{color:var(--muted);flex:none;min-width:96px}
   .hist-rate{font-weight:700}
@@ -318,6 +342,18 @@
   }
   .field textarea{min-height:76px;resize:vertical;line-height:1.5}
   .field input:focus,.field textarea:focus{border-color:var(--green);box-shadow:0 0 0 3px var(--green-soft)}
+  /* Quantity input: typed numbers must be big and unmistakable while writing */
+  .field input#fQty{
+    font-family:"Baloo Da 2","Hind Siliguri",sans-serif;font-size:24px;font-weight:800;
+    letter-spacing:.02em;color:var(--ink);background:var(--amber-soft);
+    border:2px solid var(--amber);padding:11px 15px;min-height:62px;
+  }
+  .field input#fQty::placeholder{
+    font-family:"Hind Siliguri","Noto Sans Bengali",sans-serif;
+    font-size:16px;font-weight:500;letter-spacing:0;color:var(--muted);opacity:1;
+  }
+  .field input#fQty:focus{border-color:var(--amber);box-shadow:0 0 0 3px var(--green-soft)}
+  .field input#fRate{min-height:62px}
   .field input.invalid{border-color:var(--red)}
   .field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   @media (max-width:420px){.field-row{grid-template-columns:1fr}}
@@ -805,13 +841,16 @@
         var accent = accentFor(e.item);
         var meta = [];
         if (e.supplier) meta.push("শরিকা: <b>" + esc(e.supplier) + "</b>");
-        if (e.qty) meta.push("পরিমাণ: <b>" + esc(e.qty) + "</b>");
         meta.push(fmtDate(e.date));
+        var qtyHtml = e.qty
+          ? '<div class="qty-line"><span class="qty-label">পরিমাণ</span><span class="qty-value">' + esc(e.qty) + "</span></div>"
+          : "";
         var hist = "";
         if (g.length > 1) {
           hist = '<div class="hist" id="hist-' + gi + '">' + g.map(function(h){
               return '<div class="hist-row"><span class="hist-date">' + fmtDate(h.date) + '</span>' +
                 '<span class="hist-rate">' + fmtRate(h.rate) + " রিয়াল" + (h.unit ? " / " + esc(h.unit) : "") + "</span>" +
+                (h.qty ? '<span class="qty-chip">পরিমাণ <b>' + esc(h.qty) + "</b></span>" : "") +
                 '<span class="hist-who">' + esc(h.supplier || "") + "</span></div>";
             }).join("") + "</div>";
         }
@@ -819,6 +858,7 @@
           '<div class="item-top"><div class="avatar" aria-hidden="true">' + esc(initial(e.item)) + "</div>" +
           '<div><div class="item-name">' + esc(e.item) + '</div>' +
           '<div class="item-meta">' + meta.join(" &nbsp;·&nbsp; ") + "</div></div></div>" +
+          qtyHtml +
           '<div class="rate-row"><div class="rate">' + fmtRate(e.rate) + ' <span class="cur">রিয়াল</span></div>' +
           (e.unit ? '<div class="rate-unit">/ ' + esc(e.unit) + "</div>" : "") +
           changeBadge(g) + "</div>" +
@@ -839,12 +879,14 @@
       el("historyList").innerHTML = all.map(function(e){
         var sub = [fmtDate(e.date)];
         if (e.supplier) sub.push("শরিকা: " + esc(e.supplier));
-        if (e.qty) sub.push("পরিমাণ: " + esc(e.qty));
         if (e.note) sub.push(esc(e.note));
+        var qtyHtml = e.qty
+          ? '<div class="qty-line compact"><span class="qty-label">পরিমাণ</span><span class="qty-value">' + esc(e.qty) + "</span></div>"
+          : "";
         return '<div class="entry"><div class="avatar" style="background:' + accentFor(e.item) + '" aria-hidden="true">' +
           esc(initial(e.item)) + "</div>" +
           '<div class="entry-main"><div class="entry-name">' + esc(e.item) + "</div>" +
-          '<div class="entry-sub">' + sub.join(" · ") + "</div></div>" +
+          '<div class="entry-sub">' + sub.join(" · ") + "</div>" + qtyHtml + "</div>" +
           '<div class="entry-side"><div class="entry-rate"><b>' + fmtRate(e.rate) + " রিয়াল</b>" +
           (e.unit ? "<span>/ " + esc(e.unit) + "</span>" : "") + "</div>" +
           '<div class="entry-actions">' + editBtn(e) + deleteBtn(e) + "</div></div></div>";
@@ -1025,7 +1067,8 @@
     pendingDeleteEntry = entry;
     deleteLastFocus = document.activeElement;
     el("deleteText").innerHTML = "<b>" + esc(entry.item) + "</b> — " + fmtRate(entry.rate) +
-      " রিয়াল" + (entry.unit ? " / " + esc(entry.unit) : "") + "<br>" +
+      " রিয়াল" + (entry.unit ? " / " + esc(entry.unit) : "") +
+      (entry.qty ? '<br><span class="qty-chip">পরিমাণ <b>' + esc(entry.qty) + "</b></span>" : "") + "<br>" +
       "মুছলে এই এন্ট্রি খাতা থেকে সাথে সাথে মুছে যাবে।";
     el("deleteBackdrop").classList.add("open");
     document.body.style.overflow = "hidden";
@@ -1226,10 +1269,13 @@
       btn.disabled = false;
       btn.textContent = submitLabel;
       el("doneTitle").textContent = isEdit ? "সাথে সাথে বদলে গেছে!" : "সাথে সাথে যুক্ত হয়ে গেছে!";
+      var qtyDone = qtyVal
+        ? '<br><span class="qty-chip">পরিমাণ <b>' + esc(qtyVal) + "</b></span>"
+        : "";
       el("doneText").innerHTML = isEdit
-        ? "<b>" + esc(item) + "</b> — " + fmtRate(rate) + " রিয়াল / " + esc(unit) + "<br>" +
+        ? "<b>" + esc(item) + "</b> — " + fmtRate(rate) + " রিয়াল / " + esc(unit) + qtyDone + "<br>" +
           "খাতায় সাথে সাথে বদলে গেছে — তালিকায় এখনই নতুন রেট দেখা যাচ্ছে।"
-        : "<b>" + esc(item) + "</b> — " + fmtRate(rate) + " রিয়াল / " + esc(unit) + "<br>" +
+        : "<b>" + esc(item) + "</b> — " + fmtRate(rate) + " রিয়াল / " + esc(unit) + qtyDone + "<br>" +
           "খাতায় সাথে সাথে যুক্ত হয়ে গেছে — তালিকায় এখনই দেখা যাচ্ছে।";
       el("addForm").reset();
       clearUnit();
