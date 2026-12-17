@@ -42,7 +42,7 @@
     font-family:"Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;
     padding-bottom:calc(96px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
   }
-  button,input{font:inherit}
+  button,input,select,textarea{font:inherit}
   button,[role="button"]{min-height:2.25rem;cursor:pointer}
   a{color:inherit}
 
@@ -203,7 +203,7 @@
   .addbar-inner{max-width:880px;margin:0 auto}
   .add-btn{
     display:flex;align-items:center;justify-content:center;gap:10px;width:100%;
-    background:linear-gradient(145deg,#0b7a4b,#075c38);color:#fff;text-decoration:none;
+    background:linear-gradient(145deg,#0b7a4b,#075c38);color:#fff;text-decoration:none;border:0;
     font-family:"Baloo Da 2",sans-serif;font-size:19px;font-weight:700;
     padding:15px;border-radius:16px;box-shadow:var(--shadow-lg);min-height:56px;
   }
@@ -212,6 +212,88 @@
     width:28px;height:28px;border-radius:50%;background:#ffc440;color:#5a3800;flex:none;
     display:grid;place-items:center;font-size:20px;font-weight:800;line-height:1;
   }
+  /* ---------- Add-rate sheet (in-page form) ---------- */
+  .sheet-backdrop{
+    position:fixed;inset:0;z-index:20;background:rgba(6,26,18,.55);
+    display:none;align-items:flex-end;justify-content:center;
+  }
+  .sheet-backdrop.open{display:flex;animation:sheetFade .22s ease}
+  @keyframes sheetFade{from{opacity:0}to{opacity:1}}
+  .sheet{
+    background:var(--bg);color:var(--ink);width:100%;max-width:560px;max-height:94dvh;overflow-y:auto;
+    border-radius:24px 24px 0 0;box-shadow:var(--shadow-lg);
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  .sheet-backdrop.open .sheet{animation:sheetUp .22s ease}
+  @keyframes sheetUp{from{transform:translateY(24px)}to{transform:translateY(0)}}
+  @media (min-width:640px){
+    .sheet-backdrop{align-items:center;padding:20px}
+    .sheet{border-radius:24px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .sheet-backdrop.open,.sheet-backdrop.open .sheet{animation:none}
+  }
+  .sheet-head{
+    position:sticky;top:0;z-index:1;color:#fff;padding:18px 20px 16px;
+    background:linear-gradient(150deg,#075c38 0%,#0b7a4b 60%,#0e8a5f 100%);
+    border-radius:24px 24px 0 0;display:flex;align-items:flex-start;gap:12px;
+  }
+  .sheet-head h2{font-family:"Baloo Da 2",sans-serif;font-size:23px;margin:0;line-height:1.2;font-weight:800}
+  .sheet-head h2 .hl{color:#ffc440}
+  .sheet-head p{margin:3px 0 0;font-size:14px;opacity:.92;line-height:1.45}
+  .sheet-close{
+    margin-left:auto;flex:none;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.4);
+    background:rgba(255,255,255,.16);color:#fff;font-size:19px;line-height:1;display:grid;place-items:center;
+  }
+  .sheet-close:active{background:rgba(255,255,255,.32)}
+  .sheet form{padding:18px 20px 22px}
+  .field{margin-bottom:16px}
+  .field label,.field legend{display:block;font-weight:700;font-size:15.5px;margin-bottom:7px;padding:0}
+  .field label .req,.field legend .req{color:var(--red)}
+  .field .hint{font-size:13px;color:var(--muted);font-weight:500}
+  .field input[type="text"],.field input[type="number"],.field textarea{
+    width:100%;padding:13px 15px;border-radius:14px;border:1.5px solid var(--line);
+    background:var(--card);color:var(--ink);font-size:16px;outline:none;min-height:52px;
+  }
+  .field textarea{min-height:76px;resize:vertical;line-height:1.5}
+  .field input:focus,.field textarea:focus{border-color:var(--green);box-shadow:0 0 0 3px var(--green-soft)}
+  .field input.invalid{border-color:var(--red)}
+  .field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media (max-width:420px){.field-row{grid-template-columns:1fr}}
+  fieldset.field{border:0;margin:0 0 16px;padding:0}
+  .unit-chips{display:flex;flex-wrap:wrap;gap:8px}
+  .unit-chips .chip{
+    display:inline-flex;align-items:center;min-height:44px;padding:9px 18px;border-radius:999px;
+    border:1.5px solid var(--line);background:var(--card);color:var(--muted);
+    font-size:15.5px;font-weight:600;cursor:pointer;
+  }
+  .unit-chips .chip[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}
+  @media (prefers-color-scheme:dark){.unit-chips .chip[aria-pressed="true"]{color:#08130d}}
+  .form-error{
+    display:none;background:var(--red-soft);color:var(--red);border-radius:12px;
+    padding:11px 14px;font-size:14.5px;font-weight:600;margin-bottom:14px;line-height:1.5;
+  }
+  .form-error.show{display:block}
+  .submit-btn{
+    display:flex;align-items:center;justify-content:center;gap:10px;width:100%;border:0;
+    background:linear-gradient(145deg,#0b7a4b,#075c38);color:#fff;
+    font-family:"Baloo Da 2",sans-serif;font-size:19px;font-weight:700;
+    padding:15px;border-radius:16px;box-shadow:var(--shadow-lg);min-height:56px;
+  }
+  .submit-btn:disabled{opacity:.65;cursor:wait}
+  .submit-btn:active:not(:disabled){transform:scale(.99)}
+  .cancel-btn{
+    width:100%;margin-top:10px;background:transparent;border:0;color:var(--muted);
+    font-weight:600;font-size:15px;padding:10px;min-height:44px;
+  }
+  .sheet-done{padding:34px 24px 30px;text-align:center}
+  .done-badge{
+    width:72px;height:72px;border-radius:50%;margin:0 auto 16px;display:grid;place-items:center;
+    background:var(--green-soft);color:var(--green);font-size:36px;font-weight:800;
+  }
+  .sheet-done h3{font-family:"Baloo Da 2",sans-serif;font-size:24px;margin:0 0 6px}
+  .sheet-done p{margin:0 auto 20px;color:var(--muted);font-size:15px;line-height:1.65;max-width:26em}
+  .sheet-done p b{color:var(--ink)}
   .hidden{display:none!important}
 </style>
 </head>
@@ -266,8 +348,8 @@
   <section class="howto">
     <h2>নতুন রেট কীভাবে লিখবেন?</h2>
     <ol>
-      <li>নিচের সবুজ <b>“নতুন রেট লিখুন”</b> বাটনে চাপ দিন।</li>
-      <li>মালের নাম, কেনা রেট, একক আর শরিকার নাম লিখে <b>Submit</b> করুন।</li>
+      <li>নিচের সবুজ <b>“নতুন রেট লিখুন”</b> বাটনে চাপ দিন — এই পেজেই ফর্ম খুলবে।</li>
+      <li>মালের নাম, কেনা রেট, একক আর শরিকার নাম লিখে <b>“খাতায় জমা দিন”</b> চাপুন।</li>
       <li>কিছুক্ষণ পর এই পেজে <b>রিফ্রেশ</b> চাপ দিলেই নতুন রেট দেখা যাবে।</li>
     </ol>
     <p class="warn">⏳ নতুন এন্ট্রি সঙ্গে সঙ্গে আসে না — সিঙ্ক হওয়ার পর খাতায় দেখা যাবে। একটু অপেক্ষা করে রিফ্রেশ করুন।</p>
@@ -276,9 +358,82 @@
 
 <div class="addbar">
   <div class="addbar-inner">
-    <a class="add-btn" href="https://docs.google.com/forms/d/e/1FAIpQLSc-U4fXjSruC19ERDRL0jtNXoVb6L96qSimcCZ62LuIMO9PcQ/viewform" target="_blank" rel="noopener">
+    <button class="add-btn" id="openAddBtn" type="button" aria-haspopup="dialog">
       <span class="plus" aria-hidden="true">+</span> নতুন রেট লিখুন
-    </a>
+    </button>
+  </div>
+</div>
+
+<div class="sheet-backdrop" id="addBackdrop">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="addTitle" id="addSheet">
+    <div class="sheet-head">
+      <div>
+        <h2 id="addTitle">নতুন <span class="hl">রেট</span> লিখুন</h2>
+        <p>মাল কিনলে এখানে রেট লিখুন — এই পেজ থেকেই খাতায় জমা হবে।</p>
+      </div>
+      <button class="sheet-close" id="closeAddBtn" type="button" aria-label="বন্ধ করুন">✕</button>
+    </div>
+
+    <form id="addForm" novalidate>
+      <div class="form-error" id="formError" role="alert"></div>
+
+      <div class="field">
+        <label for="fItem">মালের নাম <span class="req">*</span></label>
+        <input id="fItem" type="text" list="itemNames" placeholder="যেমন: মাসুর ডাল" autocomplete="off" required>
+        <datalist id="itemNames"></datalist>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="fRate">কেনা রেট (রিয়াল) <span class="req">*</span></label>
+          <input id="fRate" type="text" inputmode="decimal" placeholder="যেমন: 52" autocomplete="off" required>
+        </div>
+        <div class="field">
+          <label for="fQty">পরিমাণ <span class="hint">(যদি থাকে)</span></label>
+          <input id="fQty" type="text" placeholder="যেমন: ১০ বস্তা" autocomplete="off">
+        </div>
+      </div>
+
+      <fieldset class="field">
+        <legend>একক <span class="req">*</span></legend>
+        <div class="unit-chips" id="unitChips" role="group" aria-label="একক বেছে নিন">
+          <button class="chip" type="button" data-unit="বস্তা" aria-pressed="false">বস্তা</button>
+          <button class="chip" type="button" data-unit="কেজি" aria-pressed="false">কেজি</button>
+          <button class="chip" type="button" data-unit="পিস" aria-pressed="false">পিস</button>
+          <button class="chip" type="button" data-unit="লিটার" aria-pressed="false">লিটার</button>
+          <button class="chip" type="button" data-unit="কার্টন" aria-pressed="false">কার্টন</button>
+          <button class="chip" type="button" data-unit="অন্যান্য" aria-pressed="false">অন্যান্য</button>
+        </div>
+      </fieldset>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="fSupplier">শরিকার নাম</label>
+          <input id="fSupplier" type="text" list="supplierNames" placeholder="যেমন: VIP" autocomplete="off">
+          <datalist id="supplierNames"></datalist>
+        </div>
+        <div class="field">
+          <label for="fWriter">কে লিখলেন</label>
+          <input id="fWriter" type="text" placeholder="আপনার নাম" autocomplete="off">
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="fNote">নোট <span class="hint">(যদি কিছু বলার থাকে)</span></label>
+        <textarea id="fNote" placeholder="যেমন: দাম বেড়েছে, তাড়াতাড়ি কিনতে হবে"></textarea>
+      </div>
+
+      <button class="submit-btn" id="submitBtn" type="submit">খাতায় জমা দিন</button>
+      <button class="cancel-btn" id="cancelAddBtn" type="button">বাতিল করুন</button>
+    </form>
+
+    <div class="sheet-done hidden" id="addDone">
+      <div class="done-badge" aria-hidden="true">✓</div>
+      <h3>জমা হয়ে গেছে!</h3>
+      <p id="doneText"></p>
+      <button class="submit-btn" id="doneCloseBtn" type="button">ঠিক আছে</button>
+      <button class="cancel-btn" id="doneAgainBtn" type="button">আরেকটা রেট লিখুন</button>
+    </div>
   </div>
 </div>
 
@@ -286,6 +441,18 @@
 (function(){
   "use strict";
   var SHEET_URL = "https://docs.google.com/spreadsheets/d/17hBNkvFDWKjeCd8QoI6T2kuVr1ncBKNXK-cRoBrtrZ0/gviz/tq?tqx=out:json";
+  // In-page form submits in the background to the same Google Form backend,
+  // so staff never leave this page. Entry IDs read from the live form.
+  var FORM_POST_URL = "https://docs.google.com/forms/d/e/1FAIpQLSc-U4fXjSruC19ERDRL0jtNXoVb6L96qSimcCZ62LuIMO9PcQ/formResponse";
+  var ENTRY = {
+    item: "entry.47102629",
+    rate: "entry.12118450",
+    unit: "entry.735235629",
+    qty: "entry.55103338",
+    supplier: "entry.1372852612",
+    writer: "entry.1448062026",
+    note: "entry.1478455936"
+  };
   var SEED = [
     {item:"মাসুর ডাল", rate:52, unit:"বস্তা", qty:"", supplier:"VIP", date:new Date(2026,11,17), note:"", order:0}
   ];
@@ -399,7 +566,18 @@
     return '<span class="change down">▼ আগের চেয়ে ' + fmtRate(-diff) + ' কম</span>';
   }
 
+  function fillDatalist(id, values){
+    var seen = {}, opts = [];
+    values.forEach(function(v){
+      var t = String(v || "").trim();
+      if (t && !seen[t.toLowerCase()]) { seen[t.toLowerCase()] = 1; opts.push(t); }
+    });
+    el(id).innerHTML = opts.map(function(t){ return '<option value="' + esc(t) + '">'; }).join("");
+  }
+
   function render(){
+    fillDatalist("itemNames", entries.map(function(e){ return e.item; }));
+    fillDatalist("supplierNames", entries.map(function(e){ return e.supplier; }));
     var groups = groupLatest().filter(function(g){ return g.some(matches); });
     var all = sortedDesc(entries).filter(matches);
 
@@ -528,6 +706,125 @@
   }
   el("tabLatest").addEventListener("click", function(){ showTab("latest"); });
   el("tabHistory").addEventListener("click", function(){ showTab("history"); });
+
+  /* ---------- In-page add-rate form ---------- */
+  var lastFocus = null;
+  var selectedUnit = "";
+
+  Array.prototype.forEach.call(document.querySelectorAll("#unitChips .chip"), function(chip){
+    chip.addEventListener("click", function(){
+      selectedUnit = chip.getAttribute("data-unit");
+      Array.prototype.forEach.call(document.querySelectorAll("#unitChips .chip"), function(c){
+        c.setAttribute("aria-pressed", c === chip ? "true" : "false");
+      });
+    });
+  });
+  function clearUnit(){
+    selectedUnit = "";
+    Array.prototype.forEach.call(document.querySelectorAll("#unitChips .chip"), function(c){
+      c.setAttribute("aria-pressed", "false");
+    });
+  }
+
+  function toEnglishDigits(s){
+    return String(s).replace(/[০-৯]/g, function(d){ return String(BN_DIGITS.indexOf(d)); })
+                    .replace(/,/g, ".").trim();
+  }
+  function showFormError(msg){
+    var box = el("formError");
+    box.textContent = msg;
+    box.classList.toggle("show", !!msg);
+    if (msg) el("addSheet").scrollTop = 0;
+  }
+  function openAdd(){
+    lastFocus = document.activeElement;
+    el("addForm").classList.remove("hidden");
+    el("addDone").classList.add("hidden");
+    showFormError("");
+    el("addBackdrop").classList.add("open");
+    document.body.style.overflow = "hidden";
+    setTimeout(function(){ el("fItem").focus(); }, 60);
+  }
+  function closeAdd(){
+    el("addBackdrop").classList.remove("open");
+    document.body.style.overflow = "";
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+
+  el("openAddBtn").addEventListener("click", openAdd);
+  el("closeAddBtn").addEventListener("click", closeAdd);
+  el("cancelAddBtn").addEventListener("click", closeAdd);
+  el("doneCloseBtn").addEventListener("click", closeAdd);
+  el("doneAgainBtn").addEventListener("click", function(){
+    el("addDone").classList.add("hidden");
+    el("addForm").classList.remove("hidden");
+    el("addSheet").scrollTop = 0;
+    el("fItem").focus();
+  });
+  el("addBackdrop").addEventListener("click", function(ev){
+    if (ev.target === el("addBackdrop")) closeAdd();
+  });
+  document.addEventListener("keydown", function(ev){
+    if (ev.key === "Escape" && el("addBackdrop").classList.contains("open")) closeAdd();
+  });
+
+  el("addForm").addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var item = el("fItem").value.trim();
+    var rateText = toEnglishDigits(el("fRate").value);
+    var rate = Number(rateText);
+    var unit = selectedUnit;
+
+    el("fItem").classList.toggle("invalid", !item);
+    el("fRate").classList.toggle("invalid", !(rateText && isFinite(rate) && rate > 0));
+    if (!item) { showFormError("মালের নাম লিখুন।"); el("fItem").focus(); return; }
+    if (!rateText || !isFinite(rate) || rate <= 0) {
+      showFormError("কেনা রেট ঠিকমতো লিখুন — যেমন: 52");
+      el("fRate").focus(); return;
+    }
+    if (!unit) { showFormError("একক বেছে নিন — বস্তা, কেজি, পিস…"); return; }
+    showFormError("");
+
+    var params = new URLSearchParams();
+    params.append(ENTRY.item, item);
+    params.append(ENTRY.rate, String(rate));
+    params.append(ENTRY.unit, unit);
+    if (el("fQty").value.trim()) params.append(ENTRY.qty, el("fQty").value.trim());
+    if (el("fSupplier").value.trim()) params.append(ENTRY.supplier, el("fSupplier").value.trim());
+    if (el("fWriter").value.trim()) params.append(ENTRY.writer, el("fWriter").value.trim());
+    if (el("fNote").value.trim()) params.append(ENTRY.note, el("fNote").value.trim());
+    params.append("fvv", "1");
+    params.append("pageHistory", "0");
+
+    var btn = el("submitBtn");
+    btn.disabled = true;
+    btn.textContent = "জমা হচ্ছে…";
+
+    // no-cors: Google accepts the response but does not expose it to the page,
+    // so a resolved request is our success signal and the user stays here.
+    fetch(FORM_POST_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: params.toString()
+    }).then(function(){
+      btn.disabled = false;
+      btn.textContent = "খাতায় জমা দিন";
+      el("doneText").innerHTML = "<b>" + esc(item) + "</b> — " + fmtRate(rate) +
+        " রিয়াল / " + esc(unit) + " খাতায় জমা হয়েছে।<br>" +
+        "কিছুক্ষণ পর রিফ্রেশ চাপ দিলে এই পেজেই নতুন রেট দেখা যাবে।";
+      el("addForm").reset();
+      clearUnit();
+      el("addForm").classList.add("hidden");
+      el("addDone").classList.remove("hidden");
+      el("addSheet").scrollTop = 0;
+      setTimeout(load, 4000);
+    }).catch(function(){
+      btn.disabled = false;
+      btn.textContent = "খাতায় জমা দিন";
+      showFormError("জমা হয়নি — ইন্টারনেট দেখে আবার চেষ্টা করুন। লেখা মুছে যায়নি।");
+    });
+  });
 
   load();
 })();
