@@ -467,6 +467,43 @@
 
   var entries = [];
   var query = "";
+  // Adds/edits just made on this phone, kept until Google's read copy
+  // catches up (it can lag minutes). Without this, the reload after
+  // adding wiped the new item from view even though it had saved.
+  var pendingLocal = [];
+  try {
+    pendingLocal = JSON.parse(localStorage.getItem("khataPending") || "[]")
+      .filter(function(x){ return x && x.entry && Date.now() - (x.at || 0) < 86400000; });
+    pendingLocal.forEach(function(x){ if (x.entry.date) x.entry.date = new Date(x.entry.date); });
+  } catch(e) { pendingLocal = []; }
+  function savePending(){
+    try { localStorage.setItem("khataPending", JSON.stringify(pendingLocal)); } catch(e){}
+  }
+  function sameEntry(a, b){
+    return a.item === b.item && Number(a.rate) === Number(b.rate) && (a.unit || "") === (b.unit || "");
+  }
+  function mergePending(data){
+    var maxOrder = data.reduce(function(m, e){ return Math.max(m, e.order || 0); }, 0);
+    pendingLocal = pendingLocal.filter(function(x){
+      if (data.some(function(e){ return sameEntry(e, x.entry); })) return false;
+      if (x.kind === "edit") {
+        var old = data.filter(function(e){ return e.item === x.oldItem; })[0];
+        if (old) {
+          old.item = x.entry.item; old.rate = x.entry.rate; old.unit = x.entry.unit;
+          old.qty = x.entry.qty; old.supplier = x.entry.supplier;
+          old.date = x.entry.date; old.note = x.entry.note;
+          return true;
+        }
+      }
+      var copy = {};
+      for (var k in x.entry) copy[k] = x.entry[k];
+      copy.order = ++maxOrder;
+      data.push(copy);
+      return true;
+    });
+    savePending();
+    return data;
+  }
 
   var el = function(id){ return document.getElementById(id); };
 
@@ -693,7 +730,7 @@
       })
       .then(function(text){
         var data = parseGviz(text);
-        entries = data.length ? data : SEED.slice();
+        entries = data.length ? mergePending(data) : SEED.slice();
         var now = new Date();
         var hh = now.getHours(), mm = ("0" + now.getMinutes()).slice(-2);
         var ampm = hh >= 12 ? "বিকাল" : "সকাল";
@@ -942,6 +979,17 @@
       method: "GET",
       mode: "no-cors"
     }).then(function(){
+      if (optimisticEntry) {
+        pendingLocal.push({kind:"add", at:Date.now(), entry:optimisticEntry});
+        savePending();
+      } else if (editTarget && snapshot) {
+        pendingLocal.push({kind:"edit", at:Date.now(), oldItem:snapshot.item, entry:{
+          item:editTarget.item, rate:editTarget.rate, unit:editTarget.unit,
+          qty:editTarget.qty, supplier:editTarget.supplier, date:editTarget.date,
+          note:editTarget.note, order:editTarget.order
+        }});
+        savePending();
+      }
       btn.disabled = false;
       btn.textContent = submitLabel;
       el("doneTitle").textContent = isEdit ? "সাথে সাথে বদলে গেছে!" : "সাথে সাথে যুক্ত হয়ে গেছে!";
@@ -956,7 +1004,7 @@
       el("addDone").classList.remove("hidden");
       el("addSheet").scrollTop = 0;
       // Re-read the sheet shortly after so the list matches the backend.
-      setTimeout(load, 2000);
+      setTimeout(load, 15000);
     }).catch(function(){
       // Roll the optimistic change back so the list never lies.
       if (optimisticEntry) {
