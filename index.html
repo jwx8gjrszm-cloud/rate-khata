@@ -161,6 +161,18 @@
   .hist-date{color:var(--muted);flex:none;min-width:96px}
   .hist-rate{font-weight:700}
   .hist-who{color:var(--muted);margin-left:auto;text-align:right}
+  .item-actions{display:flex;gap:8px;margin-top:12px}
+  .item-actions .hist-toggle{margin-top:0;flex:1.4}
+  .edit-btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    background:var(--amber-soft);border:1px solid var(--amber);color:var(--ink);
+    border-radius:12px;padding:9px 14px;font-weight:700;font-size:14.5px;
+    min-height:42px;text-decoration:none;white-space:nowrap;
+  }
+  .edit-btn:active{filter:brightness(.96)}
+  .item-actions .edit-btn{flex:1}
+  .entry-side{flex:none;display:flex;flex-direction:column;align-items:flex-end}
+  .entry .edit-btn{min-height:36px;padding:6px 12px;font-size:13.5px;margin-top:7px;border-radius:999px}
 
   /* ---------- History list ---------- */
   .entry{
@@ -346,11 +358,11 @@
   </section>
 
   <section class="howto">
-    <h2>নতুন রেট কীভাবে লিখবেন?</h2>
+    <h2>রেট লিখবেন / বদলাবেন কীভাবে?</h2>
     <ol>
-      <li>নিচের সবুজ <b>“নতুন রেট লিখুন”</b> বাটনে চাপ দিন — এই পেজেই ফর্ম খুলবে।</li>
-      <li>মালের নাম, কেনা রেট, একক আর শরিকার নাম লিখে <b>“খাতায় জমা দিন”</b> চাপুন।</li>
-      <li>কিছুক্ষণ পর এই পেজে <b>রিফ্রেশ</b> চাপ দিলেই নতুন রেট দেখা যাবে।</li>
+      <li>নতুন রেট লিখতে নিচের সবুজ <b>“নতুন রেট লিখুন”</b> বাটনে চাপ দিন — এই পেজেই ফর্ম খুলবে। মালের নাম, কেনা রেট, একক আর শরিকার নাম লিখে <b>“খাতায় জমা দিন”</b> চাপুন।</li>
+      <li>আগের রেট বদলাতে মালের পাশের <b>“✎ বদলান”</b> বাটনে চাপ দিন — আসল খাতা (Google Sheet) খুলবে, সেখানে রেটটা বদলে দিন।</li>
+      <li>তারপর এই পেজে এসে <b>রিফ্রেশ</b> চাপ দিলেই বদলানো রেট দেখা যাবে।</li>
     </ol>
     <p class="warn">⏳ নতুন এন্ট্রি সঙ্গে সঙ্গে আসে না — সিঙ্ক হওয়ার পর খাতায় দেখা যাবে। একটু অপেক্ষা করে রিফ্রেশ করুন।</p>
   </section>
@@ -441,6 +453,9 @@
 (function(){
   "use strict";
   var SHEET_URL = "https://docs.google.com/spreadsheets/d/17hBNkvFDWKjeCd8QoI6T2kuVr1ncBKNXK-cRoBrtrZ0/gviz/tq?tqx=out:json";
+  // Editing happens in the backing sheet itself (owner account can change
+  // cells there); the khata picks the new values up on the next refresh.
+  var SHEET_EDIT_URL = "https://docs.google.com/spreadsheets/d/17hBNkvFDWKjeCd8QoI6T2kuVr1ncBKNXK-cRoBrtrZ0/edit";
   // In-page form submits in the background to the same Google Form backend,
   // so staff never leave this page. Entry IDs read from the live form.
   var FORM_POST_URL = "https://docs.google.com/forms/d/e/1FAIpQLSc-U4fXjSruC19ERDRL0jtNXoVb6L96qSimcCZ62LuIMO9PcQ/formResponse";
@@ -566,6 +581,12 @@
     return '<span class="change down">▼ আগের চেয়ে ' + fmtRate(-diff) + ' কম</span>';
   }
 
+  function editBtn(itemName){
+    return '<a class="edit-btn" href="' + SHEET_EDIT_URL + '" target="_blank" rel="noopener" ' +
+      'aria-label="' + esc(itemName) + ' — রেট বদলান (আসল খাতা খুলবে)" ' +
+      'title="আসল খাতায় রেট বদলান">✎ বদলান</a>';
+  }
+
   function fillDatalist(id, values){
     var seen = {}, opts = [];
     values.forEach(function(v){
@@ -606,8 +627,7 @@
         meta.push(fmtDate(e.date));
         var hist = "";
         if (g.length > 1) {
-          hist = '<button class="hist-toggle" type="button" data-hist="' + gi + '">আগের রেটগুলো দেখুন (' + bnNum(g.length) + 'টি)</button>' +
-            '<div class="hist" id="hist-' + gi + '">' + g.map(function(h){
+          hist = '<div class="hist" id="hist-' + gi + '">' + g.map(function(h){
               return '<div class="hist-row"><span class="hist-date">' + fmtDate(h.date) + '</span>' +
                 '<span class="hist-rate">' + fmtRate(h.rate) + " রিয়াল" + (h.unit ? " / " + esc(h.unit) : "") + "</span>" +
                 '<span class="hist-who">' + esc(h.supplier || "") + "</span></div>";
@@ -621,6 +641,9 @@
           (e.unit ? '<div class="rate-unit">/ ' + esc(e.unit) + "</div>" : "") +
           changeBadge(g) + "</div>" +
           (e.note ? '<div class="note">📝 ' + esc(e.note) + "</div>" : "") +
+          '<div class="item-actions">' +
+          (g.length > 1 ? '<button class="hist-toggle" type="button" data-hist="' + gi + '">আগের রেটগুলো দেখুন (' + bnNum(g.length) + 'টি)</button>' : "") +
+          editBtn(e.item) + "</div>" +
           hist + "</article>";
       }).join("");
     }
@@ -640,8 +663,9 @@
           esc(initial(e.item)) + "</div>" +
           '<div class="entry-main"><div class="entry-name">' + esc(e.item) + "</div>" +
           '<div class="entry-sub">' + sub.join(" · ") + "</div></div>" +
-          '<div class="entry-rate"><b>' + fmtRate(e.rate) + " রিয়াল</b>" +
-          (e.unit ? "<span>/ " + esc(e.unit) + "</span>" : "") + "</div></div>";
+          '<div class="entry-side"><div class="entry-rate"><b>' + fmtRate(e.rate) + " রিয়াল</b>" +
+          (e.unit ? "<span>/ " + esc(e.unit) + "</span>" : "") + "</div>" +
+          editBtn(e.item) + "</div></div>";
       }).join("");
     }
 
