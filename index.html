@@ -454,7 +454,7 @@
 (function(){
   "use strict";
   var SHEET_URL = "https://docs.google.com/spreadsheets/d/17hBNkvFDWKjeCd8QoI6T2kuVr1ncBKNXK-cRoBrtrZ0/gviz/tq?tqx=out:json";
-  // Instant add/edit: the in-page form POSTs straight to the owner's Apps
+  // Instant add/edit: the in-page form sends a GET straight to the owner's Apps
   // Script web app, which writes to the sheet immediately — no Google Form,
   // no sync wait, and staff never leave this page.
   var APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxanxd_e94AJu7l4Um8lYrngw1gC-4kL-dZZQWmhTgs3Ux-BubXog90RFOniYYaE30buw/exec";
@@ -572,7 +572,7 @@
   }
 
   // Edit opens the same in-page sheet, prefilled; anyone can use it and
-  // nobody is sent off to Google. The correction POSTs straight to the
+  // nobody is sent off to Google. The correction goes by GET straight to the
   // Apps Script backend and applies to the sheet instantly.
   function editBtn(entry){
     return '<button class="edit-btn" type="button" data-edit-idx="' + entries.indexOf(entry) + '" ' +
@@ -923,14 +923,24 @@
     btn.disabled = true;
     btn.textContent = "জমা হচ্ছে…";
 
-    // text/plain keeps this a simple request (no CORS preflight, which Apps
-    // Script cannot answer); no-cors because the response is not readable.
-    // A resolved request is our success signal and the user stays here.
-    fetch(APPS_SCRIPT_URL, {
-      method: "POST",
-      mode: "no-cors",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify(payload)
+    // GET with query params: POST was not persisting through the Apps
+    // Script deployment, so the write rides in the URL instead. no-cors
+    // because the response is not readable; a resolved request is our
+    // success signal and the user stays here.
+    var params = new URLSearchParams({
+      action: payload.action,
+      old: payload.old,
+      item: payload.item,
+      rate: String(payload.rate),
+      unit: payload.unit,
+      qty: payload.qty,
+      supplier: payload.supplier,
+      date: payload.date,
+      note: payload.note
+    });
+    fetch(APPS_SCRIPT_URL + "?" + params.toString(), {
+      method: "GET",
+      mode: "no-cors"
     }).then(function(){
       btn.disabled = false;
       btn.textContent = submitLabel;
