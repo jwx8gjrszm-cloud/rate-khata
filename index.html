@@ -161,8 +161,8 @@
   .hist-date{color:var(--muted);flex:none;min-width:96px}
   .hist-rate{font-weight:700}
   .hist-who{color:var(--muted);margin-left:auto;text-align:right}
-  .item-actions{display:flex;gap:8px;margin-top:12px}
-  .item-actions .hist-toggle{margin-top:0;flex:1.4}
+  .item-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+  .item-actions .hist-toggle{margin-top:0;flex:1 1 100%}
   .edit-btn{
     display:inline-flex;align-items:center;justify-content:center;gap:6px;
     background:var(--amber-soft);border:1px solid var(--amber);color:var(--ink);
@@ -171,8 +171,49 @@
   }
   .edit-btn:active{filter:brightness(.96)}
   .item-actions .edit-btn{flex:1}
+  .delete-btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    background:var(--red-soft);border:1px solid var(--red);color:var(--red);
+    border-radius:12px;padding:9px 14px;font-weight:700;font-size:14.5px;
+    min-height:42px;white-space:nowrap;
+  }
+  .delete-btn:active{filter:brightness(.96)}
+  .item-actions .delete-btn{flex:1}
   .entry-side{flex:none;display:flex;flex-direction:column;align-items:flex-end}
-  .entry .edit-btn{min-height:36px;padding:6px 12px;font-size:13.5px;margin-top:7px;border-radius:999px}
+  .entry-actions{display:flex;gap:6px;margin-top:7px;flex-wrap:wrap;justify-content:flex-end}
+  .entry .edit-btn,.entry .delete-btn{min-height:36px;padding:6px 12px;font-size:13.5px;border-radius:999px}
+
+  /* ---------- Delete confirm dialog ---------- */
+  .confirm-backdrop{
+    position:fixed;inset:0;z-index:30;background:rgba(6,26,18,.55);
+    display:none;align-items:center;justify-content:center;padding:20px;
+  }
+  .confirm-backdrop.open{display:flex;animation:sheetFade .22s ease}
+  .confirm-box{
+    background:var(--card);color:var(--ink);width:100%;max-width:400px;
+    border-radius:20px;box-shadow:var(--shadow-lg);padding:24px 22px 20px;text-align:center;
+  }
+  .confirm-backdrop.open .confirm-box{animation:sheetUp .22s ease}
+  @media (prefers-reduced-motion:reduce){
+    .confirm-backdrop.open,.confirm-backdrop.open .confirm-box{animation:none}
+  }
+  .confirm-badge{
+    width:60px;height:60px;border-radius:50%;margin:0 auto 14px;display:grid;place-items:center;
+    background:var(--red-soft);color:var(--red);font-size:27px;
+  }
+  .confirm-box h2{font-family:"Baloo Da 2",sans-serif;font-size:22px;margin:0 0 6px;line-height:1.3}
+  .confirm-box p{margin:0 0 20px;color:var(--muted);font-size:15px;line-height:1.6}
+  .confirm-box p b{color:var(--ink)}
+  .confirm-actions{display:flex;gap:10px}
+  .confirm-no{
+    flex:1;background:var(--card2);border:1.5px solid var(--line);color:var(--ink);
+    border-radius:14px;padding:13px;font-weight:700;font-size:16px;min-height:52px;
+  }
+  .confirm-yes{
+    flex:1;background:#c93a2e;border:1.5px solid #c93a2e;color:#fff;
+    border-radius:14px;padding:13px;font-weight:700;font-size:16px;min-height:52px;
+  }
+  .confirm-yes:active,.confirm-no:active{filter:brightness(.95)}
 
   /* ---------- History list ---------- */
   .entry{
@@ -321,7 +362,7 @@
       </div>
     </div>
     <h1>মাল কেনার <span class="hl">রেট খাতা</span></h1>
-    <p class="tagline">কোন মাল কত রেটে, কার কাছ থেকে কেনা হয়েছে — সব হিসাব এক জায়গায়। সবাই দেখতে, নতুন রেট লিখতে আর আগের রেট বদলাতে পারবে — সাথে সাথে।</p>
+    <p class="tagline">কোন মাল কত রেটে, কার কাছ থেকে কেনা হয়েছে — সব হিসাব এক জায়গায়। সবাই দেখতে, নতুন রেট লিখতে, আগের রেট বদলাতে আর মাল মুছতে পারবে — সাথে সাথে।</p>
     <div class="sync-line">
       <span class="dot busy" id="syncDot" aria-hidden="true"></span>
       <span id="syncText">খাতা লোড হচ্ছে…</span>
@@ -358,13 +399,14 @@
   </section>
 
   <section class="howto">
-    <h2>রেট লিখবেন / বদলাবেন কীভাবে?</h2>
+    <h2>রেট লিখবেন / বদলাবেন / মুছবেন কীভাবে?</h2>
     <ol>
       <li>নতুন রেট লিখতে নিচের সবুজ <b>“নতুন রেট লিখুন”</b> বাটনে চাপ দিন — এই পেজেই ফর্ম খুলবে। মালের নাম, কেনা রেট, একক আর শরিকার নাম লিখে <b>“খাতায় জমা দিন”</b> চাপুন — সাথে সাথে খাতায় যুক্ত হয়ে যাবে।</li>
       <li>আগের রেট বদলাতে মালের পাশের <b>“✎ বদলান”</b> বাটনে চাপ দিন — এই পেজেই ফর্ম খুলবে, আগের রেট বসানো থাকবে। ঠিক করে <b>“বদলানো জমা দিন”</b> চাপুন — সাথে সাথে বদলে যাবে। সবাই বদলাতে পারবে, Google-এ ঢুকতে হবে না।</li>
+      <li>মাল মুছতে মালের পাশের লাল <b>“🗑 মুছুন”</b> বাটনে চাপ দিন। নিশ্চিত করতে <b>“হ্যাঁ, মুছুন”</b> চাপলেই এন্ট্রিটা সাথে সাথে খাতা থেকে মুছে যাবে। ভুল করে চাপলে <b>“না, থাক”</b> চাপুন — কিছুই মুছবে না।</li>
       <li>জমা দিলেই নতুন রেট এই পেজের তালিকায় <b>সাথে সাথে</b> দেখা যাবে — অপেক্ষা বা রিফ্রেশের দরকার নেই।</li>
     </ol>
-    <p class="warn">⚡ এখন আর অপেক্ষা নেই — মাল যুক্ত করলেও সাথে সাথে যুক্ত হবে, edit করলেও সাথে সাথে edit হবে।</p>
+    <p class="warn">⚡ এখন আর অপেক্ষা নেই — মাল যুক্ত করলেও সাথে সাথে যুক্ত হবে, edit করলেও সাথে সাথে edit হবে, মুছলেও সাথে সাথে মুছে যাবে।</p>
   </section>
 </main>
 
@@ -450,6 +492,18 @@
   </div>
 </div>
 
+<div class="confirm-backdrop" id="deleteBackdrop">
+  <div class="confirm-box" role="alertdialog" aria-modal="true" aria-labelledby="deleteTitle" aria-describedby="deleteText">
+    <div class="confirm-badge" aria-hidden="true">🗑</div>
+    <h2 id="deleteTitle">মাল মুছে ফেলবেন?</h2>
+    <p id="deleteText"></p>
+    <div class="confirm-actions">
+      <button class="confirm-no" id="deleteNoBtn" type="button">না, থাক</button>
+      <button class="confirm-yes" id="deleteYesBtn" type="button">হ্যাঁ, মুছুন</button>
+    </div>
+  </div>
+</div>
+
 <script>
 (function(){
   "use strict";
@@ -467,9 +521,10 @@
 
   var entries = [];
   var query = "";
-  // Adds/edits just made on this phone, kept until Google's read copy
-  // catches up (it can lag minutes). Without this, the reload after
-  // adding wiped the new item from view even though it had saved.
+  // Adds/edits/deletes just made on this phone, kept until Google's read
+  // copy catches up (it can lag minutes). Without this, the reload after
+  // adding wiped the new item from view even though it had saved — and a
+  // deleted item would come back the same way.
   var pendingLocal = [];
   try {
     pendingLocal = JSON.parse(localStorage.getItem("khataPending") || "[]")
@@ -485,6 +540,16 @@
   function mergePending(data){
     var maxOrder = data.reduce(function(m, e){ return Math.max(m, e.order || 0); }, 0);
     pendingLocal = pendingLocal.filter(function(x){
+      if (x.kind === "delete") {
+        // Hide the deleted entry until the read copy drops it too; once
+        // it is gone from the data, the tombstone has done its job.
+        // Runs in the order things happened, so an add/edit just before
+        // the delete is applied first and then removed by this.
+        for (var i = 0; i < data.length; i++) {
+          if (sameEntry(data[i], x.entry)) { data.splice(i, 1); return true; }
+        }
+        return false;
+      }
       if (data.some(function(e){ return sameEntry(e, x.entry); })) return false;
       if (x.kind === "edit") {
         var old = data.filter(function(e){ return e.item === x.oldItem; })[0];
@@ -616,6 +681,11 @@
       'aria-haspopup="dialog" aria-label="' + esc(entry.item) + ' — রেট বদলান" ' +
       'title="এই পেজেই রেট বদলান">✎ বদলান</button>';
   }
+  function deleteBtn(entry){
+    return '<button class="delete-btn" type="button" data-delete-idx="' + entries.indexOf(entry) + '" ' +
+      'aria-haspopup="dialog" aria-label="' + esc(entry.item) + ' — মুছুন" ' +
+      'title="এই এন্ট্রি মুছে ফেলুন">🗑 মুছুন</button>';
+  }
 
   function fillDatalist(id, values){
     var seen = {}, opts = [];
@@ -673,7 +743,7 @@
           (e.note ? '<div class="note">📝 ' + esc(e.note) + "</div>" : "") +
           '<div class="item-actions">' +
           (g.length > 1 ? '<button class="hist-toggle" type="button" data-hist="' + gi + '">আগের রেটগুলো দেখুন (' + bnNum(g.length) + 'টি)</button>' : "") +
-          editBtn(e) + "</div>" +
+          editBtn(e) + deleteBtn(e) + "</div>" +
           hist + "</article>";
       }).join("");
     }
@@ -695,7 +765,7 @@
           '<div class="entry-sub">' + sub.join(" · ") + "</div></div>" +
           '<div class="entry-side"><div class="entry-rate"><b>' + fmtRate(e.rate) + " রিয়াল</b>" +
           (e.unit ? "<span>/ " + esc(e.unit) + "</span>" : "") + "</div>" +
-          editBtn(e) + "</div></div>";
+          '<div class="entry-actions">' + editBtn(e) + deleteBtn(e) + "</div></div></div>";
       }).join("");
     }
 
@@ -730,7 +800,7 @@
       })
       .then(function(text){
         var data = parseGviz(text);
-        entries = data.length ? mergePending(data) : SEED.slice();
+        entries = (data.length || pendingLocal.length) ? mergePending(data) : SEED.slice();
         var now = new Date();
         var hh = now.getHours(), mm = ("0" + now.getMinutes()).slice(-2);
         var ampm = hh >= 12 ? "বিকাল" : "সকাল";
@@ -739,7 +809,7 @@
         render();
       })
       .catch(function(){
-        if (!entries.length) entries = SEED.slice();
+        if (!entries.length && !pendingLocal.length) entries = SEED.slice();
         setSync("err", "ইন্টারনেটে সমস্যা — শেষ জানা রেট দেখাচ্ছে। রিফ্রেশ করে দেখুন।");
         render();
       });
@@ -853,10 +923,89 @@
     openSheet("fRate");
   }
   document.addEventListener("click", function(ev){
-    var btn = ev.target.closest ? ev.target.closest("[data-edit-idx]") : null;
+    if (!ev.target.closest) return;
+    var delBtn = ev.target.closest("[data-delete-idx]");
+    if (delBtn) {
+      var delEntry = entries[+delBtn.getAttribute("data-delete-idx")];
+      if (delEntry) openDelete(delEntry);
+      return;
+    }
+    var btn = ev.target.closest("[data-edit-idx]");
     if (!btn) return;
     var entry = entries[+btn.getAttribute("data-edit-idx")];
     if (entry) openEdit(entry);
+  });
+
+  /* ---------- Delete an entry ---------- */
+  var pendingDeleteEntry = null;
+  var deleteLastFocus = null;
+  function openDelete(entry){
+    pendingDeleteEntry = entry;
+    deleteLastFocus = document.activeElement;
+    el("deleteText").innerHTML = "<b>" + esc(entry.item) + "</b> — " + fmtRate(entry.rate) +
+      " রিয়াল" + (entry.unit ? " / " + esc(entry.unit) : "") + "<br>" +
+      "মুছলে এই এন্ট্রি খাতা থেকে সাথে সাথে মুছে যাবে।";
+    el("deleteBackdrop").classList.add("open");
+    document.body.style.overflow = "hidden";
+    setTimeout(function(){ el("deleteNoBtn").focus(); }, 60);
+  }
+  function closeDelete(){
+    pendingDeleteEntry = null;
+    el("deleteBackdrop").classList.remove("open");
+    if (!el("addBackdrop").classList.contains("open")) document.body.style.overflow = "";
+    if (deleteLastFocus && deleteLastFocus.focus) deleteLastFocus.focus();
+  }
+  el("deleteNoBtn").addEventListener("click", closeDelete);
+  el("deleteBackdrop").addEventListener("click", function(ev){
+    if (ev.target === el("deleteBackdrop")) closeDelete();
+  });
+  el("deleteYesBtn").addEventListener("click", function(){
+    var entry = pendingDeleteEntry;
+    if (!entry) { closeDelete(); return; }
+    var idx = entries.indexOf(entry);
+    var snapshot = {
+      item: entry.item, rate: entry.rate, unit: entry.unit, qty: entry.qty,
+      supplier: entry.supplier, date: entry.date, note: entry.note, order: entry.order
+    };
+    // Remove from the list immediately; rolled back if the request fails.
+    if (idx >= 0) entries.splice(idx, 1);
+    render();
+    closeDelete();
+    setSync("busy", "\u201C" + snapshot.item + "\u201D মুছছি…");
+    // Same GET as an edit, with every field blank: the Apps Script blanks
+    // the row for this item, which is how an entry is deleted.
+    var params = new URLSearchParams({
+      action: "edit",
+      old: snapshot.item,
+      item: "",
+      rate: "",
+      unit: "",
+      qty: "",
+      supplier: "",
+      date: "",
+      note: ""
+    });
+    fetch(APPS_SCRIPT_URL + "?" + params.toString(), {
+      method: "GET",
+      mode: "no-cors"
+    }).then(function(){
+      // Tombstone, so a lagging read copy cannot bring it back on reload.
+      pendingLocal.push({kind:"delete", at:Date.now(), oldItem:snapshot.item, entry:snapshot});
+      savePending();
+      // If a reload landed while deleting, drop the copy it brought back.
+      for (var i = 0; i < entries.length; i++) {
+        if (sameEntry(entries[i], snapshot)) { entries.splice(i, 1); break; }
+      }
+      render();
+      setSync("ok", "\u201C" + snapshot.item + "\u201D মুছে গেছে।");
+      setTimeout(load, 15000);
+    }).catch(function(){
+      if (!entries.some(function(e){ return sameEntry(e, snapshot); })) {
+        entries.splice(Math.min(Math.max(idx, 0), entries.length), 0, snapshot);
+      }
+      render();
+      setSync("err", "মুছতে পারলাম না — ইন্টারনেট দেখে আবার চেষ্টা করুন।");
+    });
   });
   function closeAdd(){
     el("addBackdrop").classList.remove("open");
@@ -881,7 +1030,9 @@
     if (ev.target === el("addBackdrop")) closeAdd();
   });
   document.addEventListener("keydown", function(ev){
-    if (ev.key === "Escape" && el("addBackdrop").classList.contains("open")) closeAdd();
+    if (ev.key !== "Escape") return;
+    if (el("deleteBackdrop").classList.contains("open")) closeDelete();
+    else if (el("addBackdrop").classList.contains("open")) closeAdd();
   });
 
   el("addForm").addEventListener("submit", function(ev){
