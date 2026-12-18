@@ -814,9 +814,6 @@
 
   function sortedDesc(list){
     return list.slice().sort(function(a, b){
-      var ta = a.date ? a.date.getTime() : 0;
-      var tb = b.date ? b.date.getTime() : 0;
-      if (tb !== ta) return tb - ta;
       return b.order - a.order;
     });
   }
